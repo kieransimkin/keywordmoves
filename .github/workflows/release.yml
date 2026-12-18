@@ -77,7 +77,7 @@ jobs:
             echo 'Existing release is immutable; use the registry retry route.' >&2
             exit 1
           fi
-          gh release create "$TAG_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "KeywordMoves $TAG_NAME" --notes "Validated source: $SOURCE_COMMIT. Tests, lint and package metadata passed. Website: https://kieransimkin.co.uk/danceflow/"
+          gh release create "$TAG_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "KeywordMoves $TAG_NAME" --notes "Validated source: $SOURCE_COMMIT. Tests, lint and package metadata passed. Website: https://kieransimkin.co.uk/danceflow/keywordmoves/"
           gh release download "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --dir downloaded
           (cd downloaded && sha256sum --check SHA256SUMS.txt)
   pypi:
