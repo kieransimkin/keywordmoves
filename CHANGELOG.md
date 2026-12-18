@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.5 - 2026-12-18
+
+- Link the package homepage to the dedicated project guide.
+
 ## 0.6.4 - 2026-11-05
 
 - Add the local PixelCue visual keyword adapter and keyword-only JSON output.
