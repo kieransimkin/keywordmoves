@@ -89,7 +89,9 @@ class ResearchBatchPlugin:
         from ..registry import PluginRegistry
         registry = PluginRegistry()
         results, candidates = [], []
-        for task in tasks:
+        for index, task in enumerate(tasks, 1):
+            if context.progress:
+                context.progress(f"research task {index}/{len(tasks)}: {task['plugin']}")
             options = dict(task.get("options", {}))
             if task["operation"] == "collect-public" and task["plugin"] in {"vidiq", "ytkeywordtool"}:
                 options.setdefault("max_requests", 2)
@@ -103,7 +105,11 @@ class ResearchBatchPlugin:
                 # Do not retain arbitrary upstream error bodies or secrets in a composite result.
                 results.append({"id": task["id"], "subject": task["subject"], "plugin": task["plugin"],
                                 "availability": "unavailable", "error_kind": type(exc).__name__})
+                if context.progress:
+                    context.progress(f"research task {index}/{len(tasks)} unavailable ({type(exc).__name__})")
                 continue
+            if context.progress:
+                context.progress(f"research task {index}/{len(tasks)} returned")
             results.append({"id": task["id"], "subject": task["subject"], "plugin": task["plugin"],
                             "availability": "returned" if result.keywords else "no-candidates",
                             "result": result.to_dict()})
