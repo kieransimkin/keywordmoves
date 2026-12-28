@@ -545,3 +545,7 @@ affected tests, while GitHub Actions owns the complete platform matrix.
 This is a command-line environment-isolation contract, so screenshots or video
 would not add reliable evidence. The probe messages, selected test output and
 process exit code are the verification evidence.
+
+### Operation progress
+
+Add CLI phase/elapsed diagnostics and a reusable optional ExecutionContext progress callback. Batch research reports each provider task before dispatch and its outcome, without logging keywords, subjects, options or sensitive upstream details.
