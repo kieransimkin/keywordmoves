@@ -74,3 +74,18 @@ def test_collection_preserves_subject_and_source_units(tmp_path, monkeypatch):
     assert result.metadata["unavailable_tasks"] == 1
     assert "secret-sensitive" not in json.dumps(result.to_dict())
     assert all(k.evidence[0].unit == "provider_score" for k in result.keywords)
+
+
+def test_batch_progress_before_source_dispatch(tmp_path, monkeypatch):
+    events = []
+    class Source:
+        def run(self, request, context):
+            assert events == ["research task 1/1: datamuse"]
+            raise InputError("private upstream detail")
+    monkeypatch.setattr("keywordmoves.registry.PluginRegistry.get", lambda self, name: Source())
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps({"schema": "keywordmoves-research-batch/v1", "tasks": [task()]}))
+    result = ResearchBatchPlugin().run(PluginRequest("collect", inputs=(path,)),
+                                       ExecutionContext(None, progress=events.append))
+    assert result.metadata["unavailable_tasks"] == 1
+    assert events[-1] == "research task 1/1 unavailable (InputError)"

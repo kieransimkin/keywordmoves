@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -168,6 +169,10 @@ def _dispatch(args: argparse.Namespace) -> int:
                 raise ConfigurationError("--openai-api-key requires --llm openai.")
             options["llm_api_key"] = args.openai_api_key
         plugin = keyword_plugins.get(args.plugin)
+        started = time.monotonic()
+        def progress(message):
+            print(f'keywordmoves: {message} ({time.monotonic()-started:.1f}s elapsed)', file=sys.stderr, flush=True)
+        progress('starting selected plugin operation')
         result = plugin.run(
             PluginRequest(
                 operation=args.operation,
@@ -175,8 +180,9 @@ def _dispatch(args: argparse.Namespace) -> int:
                 inputs=tuple(args.input),
                 options=options,
             ),
-            ExecutionContext(llms=llm_plugins),
+            ExecutionContext(llms=llm_plugins, progress=progress),
         )
+        progress("operation returned")
         if args.format == "json":
             print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
         elif args.format == "keywords":
