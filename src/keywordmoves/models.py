@@ -75,4 +75,5 @@ class ExecutionContext:
     llms: Any
     cache_dir: Path | None = None
     public_browser: Any = None
+    progress: Any = None
 
