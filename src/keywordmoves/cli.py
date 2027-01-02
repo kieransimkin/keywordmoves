@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from typing import Any, Sequence
 
+from .cli_output import write_utf8_stdout
 from .credentials import (
     OSCredentialStore,
     credential_context,
@@ -127,7 +128,7 @@ def _dispatch(args: argparse.Namespace) -> int:
         settings = credential_settings()
         if args.credential_action == "status":
             result = credential_status(args.names) if args.names else credential_status()
-            print(json.dumps(result, indent=2))
+            write_utf8_stdout(json.dumps(result, indent=2) + "\n")
             return 0
         if settings.store != "os-keyring":
             raise ConfigurationError("Use --credential-store os-keyring to store or remove credentials.")
@@ -153,7 +154,7 @@ def _dispatch(args: argparse.Namespace) -> int:
             if args.kind in {"llm", "all"}:
                 items.extend(_descriptor_dict(item, "llm") for item in llm_plugins.describe())
             if args.as_json:
-                print(json.dumps(items, indent=2, ensure_ascii=False))
+                write_utf8_stdout(json.dumps(items, indent=2, ensure_ascii=False) + "\n")
             else:
                 for item in items:
                     print(f"{item['kind']}\t{item['name']}\t{item['summary']}")
@@ -184,9 +185,9 @@ def _dispatch(args: argparse.Namespace) -> int:
         )
         progress("operation returned")
         if args.format == "json":
-            print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+            write_utf8_stdout(json.dumps(result.to_dict(), indent=2, ensure_ascii=False) + "\n")
         elif args.format == "keywords":
-            print(json.dumps([item.phrase for item in result.keywords], ensure_ascii=False))
+            write_utf8_stdout(json.dumps([item.phrase for item in result.keywords], ensure_ascii=False) + "\n")
         else:
             _print_text(result)
         return 0

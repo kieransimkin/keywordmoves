@@ -131,6 +131,15 @@ Run `python examples/native_metadata_audit.py --output native-example-output` fo
 
 ## Use
 
+Machine-readable stdout (`--format json`, `--format keywords`,
+`plugins --json`, monitor JSON and browser-capture JSON) is encoded as UTF-8, without a
+BOM, regardless of the host's console code page or Python's text-stream
+encoding. This preserves non-ASCII keywords and evidence when piping or
+redirecting the CLI on Windows. Decode the captured bytes as UTF-8; if a shell
+decodes or re-encodes native command output itself, configure that shell to
+preserve UTF-8. Human-readable text output and progress/error diagnostics retain
+their normal text streams; progress stays on stderr and never mixes with JSON.
+
 List both plugin layers:
 
 ```powershell

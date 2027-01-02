@@ -10,6 +10,7 @@ import sys
 from dataclasses import replace
 from urllib.parse import parse_qs, urlsplit
 
+from .cli_output import write_utf8_stdout
 from .errors import ConfigurationError, InputError, KeywordMovesError
 from .models import PluginRequest
 from .monitoring.validation import label
@@ -119,7 +120,7 @@ def main():
             raise InputError("Browser envelope exceeds 12 MB.")
         from .online.youtube_imports import decode_json
         result = analyse_capture(decode_json(raw.decode("utf-8-sig")))
-        print(json.dumps(result.to_dict(), ensure_ascii=False))
+        write_utf8_stdout(json.dumps(result.to_dict(), ensure_ascii=False) + "\n")
         return 0
     except (KeywordMovesError, UnicodeError) as exc:
         print(json.dumps({"error_kind": type(exc).__name__}), file=sys.stderr)

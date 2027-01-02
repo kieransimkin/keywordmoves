@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from ..cli_output import write_utf8_stdout
 from ..errors import InputError
 from . import analysis
 from .runner import collect, resolved_collector
@@ -149,8 +150,8 @@ def dispatch(args: argparse.Namespace) -> int:
                 report = analysis.coverage(store, now=as_of)
                 html = analysis.render_html(report, analysis.alerts(store, now=as_of))
                 _write(output, html)
-                print(json.dumps({"report": str(output), "watch_count": report["watch_count"],
-                                  "status_counts": report["status_counts"]}, ensure_ascii=False))
+                write_utf8_stdout(json.dumps({"report": str(output), "watch_count": report["watch_count"],
+                                  "status_counts": report["status_counts"]}, ensure_ascii=False) + "\n")
                 return 0
             elif command == "health":
                 result = store.health()
@@ -185,10 +186,10 @@ def dispatch(args: argparse.Namespace) -> int:
             content = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
             if output is not None:
                 _write(output, content)
-                print(json.dumps({"output": str(output), "sha256": hashlib.sha256(
-                    content.encode("utf-8")).hexdigest()}, ensure_ascii=False))
+                write_utf8_stdout(json.dumps({"output": str(output), "sha256": hashlib.sha256(
+                    content.encode("utf-8")).hexdigest()}, ensure_ascii=False) + "\n")
             else:
-                print(content, end="")
+                write_utf8_stdout(content)
             if command == "verify" and not result["verified"]:
                 return 2
             if command == "collect" and any(row["state"] in {"error", "blocked"} for row in result["runs"]):
